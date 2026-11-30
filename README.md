@@ -39,32 +39,32 @@ Linked videos may be a similar talk (same title) in another venue
 
 ## More info on attempt to classify research into fields and subfields
 
-**NB:** Classifications are not necessarily how speakers would describe their own research. They reflect an attempt to learn how different fields and subfields define themselves & disagreement is welcome.
+> **NB:** Classifications are not necessarily how speakers would describe their own research. They reflect an attempt to learn how different fields and subfields define themselves & disagreement is welcome.
 
 ### Rules of thumb
 
-> #### Step 1: Main Field
+#### Step 1: Main Field
 
 Broad home of the talk, classified by what the main claim is about and the approach taken
 
-**Is the central question conceptual or empirical?**
+*Is the central question conceptual or empirical?*
 
 - Conceptual → usually Philosophy [concept]
 - Empirical → go to next question
 
-**What is being studied?**
+*What is being studied?*
 
 - Mental processes and behaviour, usually in humans and without neural measures → Psychology [mind]
 - The structure or function of the nervous system, including neural data and behaviour studied to understand neural mechanisms → Neuroscience [brain]
 - Computing systems themselves, such as models, algorithms, and architectures → Computer Science [compute]
 
-**Is it hard to place in just one of the above?**
+*Is it hard to place in just one of the above?*
 
 - The central claim concerns cognition and spans several fields → consider Cognitive Science [concept / mind / brain / compute]
   - Reserved for talks whose central contribution doesn't fit neatly within one main field. Many talks could technically qualify so it's used sparingly.
 - There are multiple central claims (e.g. a synthesis of several research projects) → tag multiple main fields, also sparingly
 
-> #### Step 2: Subfield
+#### Step 2: Subfield
 
 Many talks are tagged with more than one subfield. Subfields are defined along different axes (what is studied, at what level, with what approach), and any combination can apply. These are rules of thumb, not strict boundaries.
 
@@ -119,13 +119,13 @@ Subfields are of two kinds, which sit at the same level and are often combined:
 - Most Cognitive Science subfields are shared with the other fields (Cognitive Neuroscience, Cognitive Psychology, Philosophy of Mind, Artificial Intelligence, etc.)
 - Computational modelling of cognition that isn't directly modelling the nervous system → **Computational Cognitive Science**
 
-> #### Step 3: Topic tags
+#### Step 3: Topic tags
 
 - Meant to be quick way of tagging a few extra pieces of information about a talk
 - Chosen to track specific methods / applications / sub-subfields / conditions / modalities, or to link talks across fields
 - Unlikely to be how the speaker would tag their own research, and not close to exhaustive
 
-> #### Step 4: Themes
+#### Step 4: Themes
 
 - Tags are assigned to thematic groupings and these change based on talks that are added
 - This level of classification is generated mostly with Claude; not a priority since themes could be split in many different ways, but having it helps with visual organisation
