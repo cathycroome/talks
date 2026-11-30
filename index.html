@@ -42,6 +42,9 @@
   #caption { min-height:5.6em; margin-top:10px; font-size:13px; }
   #caption a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
   #caption small { font-size:11px; color:var(--muted); margin-left:8px; }
+  footer { margin-top:6px; font-size:11px; }
+  footer a { color:var(--muted); text-decoration:underline; text-underline-offset:2px; }
+  footer a:hover { color:var(--fg); }
 </style>
 </head>
 <body>
@@ -55,6 +58,7 @@
 <div id="chart"><svg id="svg"></svg></div>
 <div id="legend"></div>
 <div id="caption">&nbsp;</div>
+<footer><a href="https://github.com/cathycroome/talks" target="_blank" rel="noopener">Rationale</a></footer>
 
 <script>
 /* ============================== CONFIG ============================== */
@@ -69,11 +73,11 @@ const CONFIG = {
 
   // Themes group the tags; listed top to bottom. Unlisted tags go in "Other".
   themes: {
-    "Mind, perception & sensation":["Perception", "Interoception", "Illusion", "Vision", "Touch", "Olfaction", "Predictive processing", "Computational neurophenomenology", "Consciousness", "Attention", "Memory", "Reality"],
+    "Mind, perception & sensation":["Perception", "Interoception", "Illusion", "Vision", "Touch", "Olfaction", "Predictive processing", "Computational neurophenomenology", "Consciousness", "Attention", "Memory", "Reality", "Spatial cognition"],
     "Action & behaviour":         ["Decision making", "Social behaviour", "Agency", "Active inference", "Spatial navigation"],
     "AI, ML, maths & statistics": ["AI -> cognition and neuro", "Cognition and neuro -> AI", "Deep learning", "Reinforcement learning", "Automated scientific discovery", "Model selection", "Model efficiency", "Statistics", "Explainable / interpretable AI", "Neuro-symbolic AI", "LLMs", "Inductive biases", "3D geometry"],
-    "Neural data & analysis":     ["Neurophysiology", "fMRI", "EEG", "MEG", "Functional connectivity", "Neural decoding", "Structural MRI", "Diffusion MRI"],
-    "Applied & clinical":         ["Dementia", "Biomarker", "Clinical trials", "Psychedelics", "Ethics", "Accessibility", "Computational psychiatry", "Mental health", "Psychosis", "Neurodevelopment", "Digital twins"],
+    "Neural data & analysis":     ["Neurophysiology", "fMRI", "EEG", "MEG", "Functional connectivity", "Neural decoding", "Structural MRI", "Diffusion MRI", "Calcium imaging", "Autonomous lifetime imaging", "Whole-brain imaging"],
+    "Applied & clinical":         ["Dementia", "Biomarker", "Clinical trials", "Psychedelics", "Ethics", "Accessibility", "Computational psychiatry", "Mental health", "Psychosis", "Neurodevelopment", "Digital twins", "Depression"],
   },
   fieldColors: { "Neuroscience":"#ee6a5e", "Cognitive Science":"#c4cf6a", "Philosophy":"#b48ae0",
                  "Psychology":"#5fb58a", "Art":"#6aa7e8", "Computer Science":"#4fc1c9", "Unassigned":"#9c9b95" },
