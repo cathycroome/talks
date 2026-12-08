@@ -51,8 +51,9 @@
   footer { margin-top:6px; font-size:11px; }
   footer a { color:var(--muted); text-decoration:underline; text-underline-offset:2px; }
   footer a:hover { color:var(--fg); }
-  #mobile-hint { display:none; width:100%; font-size:12px; color:var(--fg); }
-  @media (max-width:700px) { #mobile-hint { display:block; } }
+  #mobile-hint { display:none; padding:6px 12px; border:1px solid var(--fg); border-radius:6px;
+                 font-size:13px; font-weight:600; color:var(--bg); background:var(--fg); text-decoration:none; }
+  @media (max-width:700px) { #mobile-hint { display:inline-block; } }
 </style>
 </head>
 <body>
@@ -62,7 +63,7 @@
   <button id="collapse">Hide singles</button>
   <button id="expand" hidden>Expand</button>
   <span id="level"></span>
-  <a id="mobile-hint" href="mobile.html">On a phone? Try the mobile version →</a>
+  <a id="mobile-hint" href="mobile.html">Mobile version →</a>
 </header>
 <div id="chart"><svg id="svg"></svg></div>
 <div id="legend"></div>
