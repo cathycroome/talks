@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talks (mobile)</title>
+<style>
+  :root { --bg:#171717; --fg:#eee; --muted:#9a9a9a; --panel:#222; color-scheme:dark; }
+  body { margin:0; padding:12px 16px 24px; background:var(--bg); color:var(--fg);
+         font:14px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; }
+  body.open { padding-bottom:50vh; }
+  h1 { margin:0; font-size:15px; font-weight:600; }
+  #subtitle { margin:2px 0 10px; font-size:12px; color:var(--muted); }
+
+  #tabs { display:flex; gap:6px; position:sticky; top:0; z-index:2; background:var(--bg); padding:6px 0; }
+  #tabs button { flex:1; background:none; border:1px solid #444; color:var(--muted); border-radius:6px;
+                 padding:8px 4px; font:inherit; font-size:12px; }
+  #tabs button.on { border-color:var(--fg); color:var(--fg); }
+  #hint { font-size:12px; color:var(--muted); margin:6px 0 10px; }
+
+  svg { display:block; touch-action:pan-y; transition:opacity .2s; }
+  svg.fade { opacity:0; }
+  text { fill:var(--fg); font-size:13px; }
+  .halo { paint-order:stroke; stroke:var(--bg); stroke-width:3px; stroke-linejoin:round; }
+  .group { font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+  .row { cursor:pointer; transition:opacity .15s; }
+  .faded { opacity:.3; }
+  .ribbon { fill-opacity:.45; }
+  .ribbon.on { fill-opacity:.8; }
+
+  #panel { position:fixed; left:0; right:0; bottom:0; max-height:45vh; overflow-y:auto; background:var(--panel);
+           border-top:1px solid #333; border-radius:12px 12px 0 0; padding:12px 16px 20px;
+           transform:translateY(100%); transition:transform .2s; z-index:3; }
+  #panel.open { transform:none; }
+  #panel header { display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
+  #panel h2 { margin:0; font-size:14px; flex:1; }
+  #panel h2 small { font-weight:400; color:var(--muted); }
+  #close { background:none; border:none; color:var(--muted); font-size:20px; line-height:1; padding:0 4px; }
+  #drill { display:block; width:100%; margin-bottom:8px; background:none; border:1px solid #555; color:var(--fg);
+           border-radius:6px; padding:8px; font:inherit; font-size:12px; }
+  #panel ul { list-style:none; margin:0; padding:0; }
+  #panel li { padding:8px 0; border-top:1px solid #333; font-size:13px; }
+  #panel li a { color:inherit; }
+  #panel li div { font-size:11px; color:var(--muted); margin-top:2px; }
+
+  footer { margin-top:16px; font-size:11px; display:flex; gap:16px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+
+<h1 id="title"></h1>
+<div id="subtitle"></div>
+<div id="tabs">
+  <button data-stage="0">Fields</button>
+  <button data-stage="1">Subfields</button>
+  <button data-stage="2">Themes</button>
+</div>
+<div id="hint"></div>
+<svg id="svg"></svg>
+<footer><a href="index.html">Full chart</a><a id="rationale" target="_blank" rel="noopener">Rationale</a></footer>
+
+<div id="panel">
+  <header><h2 id="panel-title"></h2><button id="close" aria-label="Close">×</button></header>
+  <button id="drill" hidden></button>
+  <ul id="panel-list"></ul>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("title").textContent = CONFIG.mobileTitle || CONFIG.title;
+$("subtitle").textContent = CONFIG.mobileSubtitle || "";
+$("rationale").href = CONFIG.rationaleLink;
+
+const KINDS = ["fields", "subs", "topics", "themes"];
+const STAGES = [["fields", "subs"], ["subs", "topics"], ["themes", "topics"]];   // [left, right] for each tab
+const NAMES = { fields: "field", subs: "subfield", topics: "tag", themes: "theme" };
+const sum = xs => xs.reduce((a, b) => a + b, 0);
+const split = s => (s || "").split(",").map(x => x.trim()).filter(Boolean);
+const countBy = (talks, kind) => {
+  const c = new Map();
+  for (const t of talks) for (const x of t[kind]) c.set(x, (c.get(x) || 0) + 1);
+  return c;
+};
+function svgEl(tag, attrs, parent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return parent.appendChild(el);
+}
+
+/* ---------- data (same rules as index.html) ---------- */
+function parseCSV(text) {
+  const rows = [[]];
+  let cell = "", quoted = false;
+  const endCell = () => { rows[rows.length - 1].push(cell); cell = ""; };
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") endCell();
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      endCell(); rows.push([]);
+    } else cell += ch;
+  }
+  endCell();
+  const [header, ...body] = rows.filter(r => r.some(c => c.trim()));
+  if (!header) return [];
+  return body.map(r => Object.fromEntries(header.map((h, i) => [h.trim(), r[i] ?? ""])));
+}
+
+function readTalks(rows) {
+  const { columns: c, honorifics, fallback } = CONFIG;
+  const orFallback = xs => xs.length ? xs : [fallback];
+  return rows.map(r => ({
+    title: (r[c.title] || "").trim(),
+    link: (r[c.link] || "").trim(),
+    speaker: split(r[c.speaker]).map(n => n.replace(honorifics, "")).join(" & "),
+    institution: split(r[c.institution]).join(" / "),
+    fields: orFallback(split(r[c.fields])),
+    subs: orFallback(split(r[c.subs])),
+    topics: split(r[c.topics]),
+  })).filter(t => t.title);
+}
+
+// Orders, groups and colours for every node
+function buildModel(talks) {
+  const themeNames = Object.keys(CONFIG.themes);
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const themeOf = t => { const i = themeNames.findIndex(n => CONFIG.themes[n].some(x => norm(x) === norm(t))); return i < 0 ? themeNames.length : i; };
+  const allThemes = [...themeNames, "Other"];
+  for (const t of talks) t.themes = [...new Set(t.topics.map(x => allThemes[themeOf(x)]))];
+  const counts = Object.fromEntries(KINDS.map(k => [k, countBy(talks, k)]));
+  const themes = allThemes.filter(g => counts.themes.has(g));
+
+  const topics = [...counts.topics.keys()].sort((a, b) =>
+    themeOf(a) - themeOf(b) || counts.topics.get(b) - counts.topics.get(a) || a.localeCompare(b));
+  const fields = [...counts.fields.keys()].sort((a, b) => counts.fields.get(b) - counts.fields.get(a));
+  const parentOf = s => {
+    if (CONFIG.parents[s]) return CONFIG.parents[s];
+    const byName = fields.filter(f => s.toLowerCase().endsWith(f.toLowerCase()) || s.toLowerCase().startsWith(f.toLowerCase()));
+    if (byName.length) return byName.sort((a, b) => b.length - a.length)[0];
+    const w = new Map();
+    talks.filter(t => t.subs.includes(s)).forEach(t => t.fields.forEach(f => w.set(f, (w.get(f) || 0) + 1 / t.fields.length)));
+    return [...w].sort((a, b) => b[1] - a[1] || fields.indexOf(a[0]) - fields.indexOf(b[0]))[0][0];
+  };
+  const fieldRank = f => { const i = fields.indexOf(f); return i < 0 ? fields.length : i; };
+  const subs = [...counts.subs.keys()].sort((a, b) =>
+    fieldRank(parentOf(a)) - fieldRank(parentOf(b)) || counts.subs.get(b) - counts.subs.get(a));
+
+  const fieldColor = f => CONFIG.fieldColors[f] || CONFIG.fieldPalette[Math.max(0, fields.indexOf(f)) % CONFIG.fieldPalette.length];
+  const themeColor = g => CONFIG.themePalette[g % CONFIG.themePalette.length];
+  return {
+    counts,
+    order: { fields, subs, topics, themes },
+    group: { fields: () => null, subs: parentOf, topics: t => allThemes[themeOf(t)], themes: () => null },
+    color: { fields: fieldColor, subs: s => fieldColor(parentOf(s)), topics: t => themeColor(themeOf(t)), themes: g => themeColor(allThemes.indexOf(g)) },
+    groupColor: { subs: fieldColor, topics: g => themeColor(allThemes.indexOf(g)) },
+  };
+}
+
+/* ---------- state ---------- */
+// stage indexes STAGES; focus: chosen node in the left column; pick: chosen node in the right column
+let talks = [], model, stage = 0, focus = null, pick = null;
+const left = () => STAGES[stage][0], right = () => STAGES[stage][1];
+const focusTalks = () => talks.filter(t => t[left()].includes(focus));
+const pickTalks = () => focusTalks().filter(t => t[right()].includes(pick));
+
+/* ---------- drawing ---------- */
+function draw() {
+  const svg = $("svg");
+  svg.innerHTML = "";
+  const ka = left(), kb = right();
+  const { counts, order, group, color, groupColor } = model;
+  const W = Math.min(document.documentElement.clientWidth - 32, 600);
+  const top = 6, rowH = 32, barW = 8;
+
+  $("hint").textContent = focus
+    ? `Tap a ${NAMES[kb]} to see the talks · tap ${focus} again to go back`
+    : `Tap a ${NAMES[ka]} to see its ${NAMES[kb]}s`;
+
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = "13px -apple-system, Helvetica, Arial, sans-serif";
+  const fit = (s, max) => {
+    if (ctx.measureText(s).width <= max) return s;
+    while (s.length > 3 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+    return s.trimEnd() + "…";
+  };
+  // Full name if it fits, else the short name from config.js, else truncated
+  const label = (name, n, max) => {
+    const full = `${name} (${n})`;
+    if (ctx.measureText(full).width <= max || !(CONFIG.short || {})[name]) return fit(full, max);
+    return fit(`${CONFIG.short[name]} (${n})`, max);
+  };
+
+  // Left column: one row per node, bar thickness by talk count.
+  // When one is focused, ribbons start right after its label and its connections
+  // are drawn over the rest of the list, taking most of the width.
+  const focusLabel = focus ? fit(`${(CONFIG.short || {})[focus] || focus} (${counts[ka].get(focus)})`, W * 0.35) : "";
+  const x0 = focus ? Math.round(barW + 8 + ctx.measureText(focusLabel).width + 8) : W;
+  const xr = Math.round(Math.max(W * 0.3, x0 + 30));
+  let bottom = top, y = top, prevGroup;
+  const rows = new Map();
+  order[ka].forEach(name => {
+    // Heading above each group (e.g. the field above its subfields)
+    const grp = group[ka](name);
+    if (grp && grp !== prevGroup) {
+      y += 18;
+      svgEl("text", { x: 0, y: y - 4, class: "group" + (focus ? " faded" : ""), style: `fill:${groupColor[ka](grp)}` }, svg).textContent = grp;
+      prevGroup = grp;
+    }
+    const n = counts[ka].get(name);
+    const h = Math.min(rowH - 6, Math.max(6, Math.round(Math.pow(n, 0.65) * 5)));
+    const on = name === focus;
+    const g = svgEl("g", { class: "row" + (focus && !on ? " faded" : "") }, svg);
+    if (on) svgEl("rect", { x: 0, y: y + 2, width: x0, height: rowH - 4, rx: 6, fill: color[ka](name), "fill-opacity": .18 }, g);
+    else svgEl("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" }, g);
+    svgEl("rect", { x: 0, y: y + (rowH - h) / 2, width: barW, height: h, rx: 2, fill: color[ka](name) }, g);
+    svgEl("text", { x: barW + 8, y: y + rowH / 2 + 4.5 }, g).textContent = on ? focusLabel : label(name, n, W - barW - 16);
+    g.addEventListener("click", e => { e.stopPropagation(); setFocus(on ? null : name); });
+    rows.set(name, { y, h });
+    y += rowH;
+    bottom = y;
+  });
+
+  // Right column: only what the focused node connects to, with ribbons fanning out
+  if (focus) {
+    const ft = focusTalks();
+    const shared = new Map();
+    for (const t of ft) for (const x of t[kb]) shared.set(x, (shared.get(x) || 0) + 1);
+    // In the themes view only the chosen theme's own tags are shown, so no headings are needed
+    const byTheme = ka === "themes";
+    const names = order[kb].filter(n => shared.has(n) && (!byTheme || group[kb](n) === focus));
+    let y = top, prevGroup;
+    const headings = [];
+    const targets = names.map(name => {
+      const grp = group[kb](name);
+      if (!byTheme && grp !== prevGroup) { y += 16; headings.push({ grp, y: y - 5 }); prevGroup = grp; }
+      const c = shared.get(name);
+      const h = Math.max(10, Math.round(Math.pow(c, 0.65) * 10));
+      const pad = Math.max(3, (28 - h) / 2);          // every row at least 28px tall
+      const node = { name, c, y: y + pad, h };
+      y += h + 2 * pad;
+      return node;
+    });
+
+    // Centre the list on the tapped row so the ribbons stay short and on screen
+    const srcRow = rows.get(focus);
+    const shift = Math.max(0, srcRow.y + rowH / 2 - (y - top) / 2 - top);
+    targets.forEach(n => n.y += shift);
+    headings.forEach(h => h.y += shift);
+    y += shift;
+    bottom = Math.max(bottom, y);
+
+    // Cover the rest of the list so the connections sit in front of it
+    svgEl("rect", { x: x0, y: 0, width: W - x0, height: bottom + 8, style: "fill:var(--bg)" }, svg);
+    headings.forEach(h => svgEl("text", { x: xr, y: h.y, class: "group", style: `fill:${groupColor[kb](h.grp)}` }, svg).textContent = h.grp);
+
+    // Ribbons start as a band on the focused row and split by shared talk count
+    const src = rows.get(focus), total = sum(targets.map(n => n.c));
+    const bandH = rowH - 4;
+    let sy = src.y + 2;
+    const ribbons = svgEl("g", {}, svg);
+    targets.forEach(n => {
+      const w1 = bandH * n.c / total, mx = (x0 + xr) / 2;
+      svgEl("path", { class: "ribbon" + (n.name === pick ? " on" : ""), fill: color[ka](focus),
+        d: `M${x0},${sy} C${mx},${sy} ${mx},${n.y} ${xr},${n.y} L${xr},${n.y + n.h} C${mx},${n.y + n.h} ${mx},${sy + w1} ${x0},${sy + w1} Z` }, ribbons);
+      sy += w1;
+    });
+
+    targets.forEach(n => {
+      const g = svgEl("g", { class: "row" + (pick && n.name !== pick ? " faded" : "") }, svg);
+      svgEl("rect", { x: xr, y: n.y - 3, width: W - xr, height: n.h + 6, fill: "transparent" }, g);
+      svgEl("rect", { x: xr, y: n.y, width: barW, height: n.h, rx: 2, fill: color[kb](n.name) }, g);
+      svgEl("text", { x: xr + barW + 6, y: n.y + n.h / 2 + 4.5, class: "halo" }, g).textContent = label(n.name, n.c, W - xr - barW - 6);
+      g.addEventListener("click", e => { e.stopPropagation(); setPick(n.name === pick ? null : n.name); });
+    });
+  }
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${bottom + 8}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", bottom + 8);
+}
+
+/* ---------- panel ---------- */
+function showPanel() {
+  const panel = $("panel"), open = !!pick;
+  panel.classList.toggle("open", open);
+  document.body.classList.toggle("open", open);
+  if (!open) return;
+  const ts = pickTalks();
+  $("panel-title").innerHTML = `${focus} → ${pick} <small>· ${ts.length} talk${ts.length === 1 ? "" : "s"}</small>`;
+  $("drill").hidden = stage !== 0;
+  $("drill").textContent = `See ${pick}'s tags →`;
+  $("panel-list").innerHTML = ts.map(t => {
+    const title = t.link ? `<a href="${t.link}" target="_blank" rel="noopener">${t.title}</a>` : t.title;
+    return `<li>${title}<div>${[t.speaker, t.institution].filter(Boolean).join(" · ")}</div><div>${t.topics.join(", ")}</div></li>`;
+  }).join("");
+  panel.scrollTop = 0;
+}
+
+function setFocus(name) { focus = name; pick = null; draw(); showPanel(); }
+function setPick(name) { pick = name; draw(); showPanel(); }
+$("close").addEventListener("click", () => setPick(null));
+$("svg").addEventListener("click", () => pick && setPick(null));
+$("drill").addEventListener("click", () => setStage(1, pick));
+
+/* ---------- switching views: tabs + swipe ---------- */
+function setStage(s, newFocus = null) {
+  if (s < 0 || s >= STAGES.length || (s === stage && newFocus === focus)) return;
+  stage = s; focus = newFocus; pick = null;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", +b.dataset.stage === stage));
+  showPanel();
+  const svg = $("svg");
+  svg.classList.add("fade");
+  setTimeout(() => { draw(); svg.classList.remove("fade"); window.scrollTo({ top: 0 }); }, 150);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => setStage(+b.dataset.stage)));
+document.querySelector('#tabs button[data-stage="0"]').classList.add("on");
+
+let touch = null;
+$("svg").addEventListener("touchstart", e => { touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+$("svg").addEventListener("touchend", e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) setStage(stage + (dx < 0 ? 1 : -1));
+  touch = null;
+});
+window.addEventListener("resize", () => model && draw());
+
+fetch(CONFIG.csv)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(text => { talks = readTalks(parseCSV(text)); model = buildModel(talks); draw(); })
+  .catch(err => { $("hint").textContent = `Could not load ${CONFIG.csv} (${err.message}).`; });
+</script>
+</body>
+</html>

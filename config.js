@@ -4,6 +4,8 @@ const CONFIG = {
 
   // ---------- PAGE ----------
   title: "Sussex Neuroscience PhD Year 1: Attended Research Talks",
+  mobileTitle: "Research Talks",
+  mobileSubtitle: "Sussex Neuroscience PhD · Year 1",
   rationaleLink: "https://github.com/cathycroome/talks",
 
   // ---------- THEMES ----------
@@ -54,6 +56,7 @@ const CONFIG = {
       "Predictive coding",
       "Evidence accumulation models",
       "Computational neurophenomenology",
+      "Computational psychiatry",
       "Statistics",
       "3D geometry",
       "Digital twins",
@@ -83,7 +86,6 @@ const CONFIG = {
       "Dementia",
       "Psychosis",
       "Biomarker",
-      "Computational psychiatry",
       "Dimensional approach",
       "Transdiagnostic",
       "Psychedelics",
@@ -101,6 +103,55 @@ const CONFIG = {
   parents: {
     "Artificial Intelligence": "Computer Science",
     "Creative Computing":      "Computer Science",
+  },
+
+  // ---------- SHORT NAMES (mobile chart labels) ----------
+  // Anything not listed shows its full name.
+  short: {
+    "Neuroscience":                        "Neuro",
+    "Psychology":                          "Psych",
+    "Cognitive Science":                   "CogSci",
+    "Computer Science":                    "CompSci",
+    "Philosophy":                          "Phil",
+
+    "Behavioural Neuroscience":            "Behav. Neuro",
+    "Clinical Neuroscience":               "Clin. Neuro",
+    "Cognitive Neuroscience":              "CogNeuro",
+    "Computational Neuroscience":          "CompNeuro",
+    "Developmental Neuroscience":          "Dev. Neuro",
+    "Molecular and Cellular Neuroscience": "Mol. and Cel. Neuro",
+    "Sensory Neuroscience":                "Sensory Neuro",
+    "Systems Neuroscience":                "Systems Neuro",
+    "Translational Neuroscience":          "Trans. Neuro",
+    "Neuroengineering":                    "Neuroeng.",
+    "Neuropsychopharmacology":             "Neuropsychopharm.",
+    "Clinical Psychology":                 "Clin. Psych",
+    "Cognitive Psychology":                "CogPsych",
+    "Developmental Psychology":            "Dev. Psych",
+    "Computational Cognitive Science":     "CompCogSci",
+    "Artificial Intelligence":             "AI",
+    "Creative Computing":                  "Creative Comp.",
+    "Philosophy of Mind":                  "Phil. of Mind",
+    "Philosophy of Science":               "Phil. of Science",
+    "Philosophy of Technology":            "Phil. of Tech",
+
+    "Explainable / interpretable AI":      "Explainable AI",
+    "Computational neurophenomenology":    "CompNeurophenom.",
+    "Computational psychiatry":            "CompPsych",
+    "Automated scientific discovery":      "Automated discovery",
+    "Evidence accumulation models":        "Evidence accumulation",
+    "Autonomous lifetime imaging":         "Lifetime imaging",
+    "Dynamic causal modelling":            "DCM",
+    "Reinforcement learning":              "RL",
+    "Functional connectivity":             "Functional conn.",
+    "AI -> cognition and neuro":           "AI → cog & neuro",
+    "Cognition and neuro -> AI":           "Cog & neuro → AI",
+
+    "Mind, perception & sensation":        "Mind",
+    "Action & behaviour":                  "Action",
+    "Computation & modelling":             "Computation",
+    "Neural data & mechanisms":            "Neural",
+    "Clinical & societal":                 "Clinical",
   },
 
   // ---------- COLOURS ----------

@@ -9,7 +9,8 @@
 
 - `export.csv` is a CSV of talks attended with user-inputted speaker, talk title, and associated institution, as well as user-defined fields, subfields and topic tags
 - `index.html` is the HTML of the interactive sankey flow diagram - visualisation of the data using Claude
-- `config.js` contains the page title, rationale link, theme classifications, subfield-to-field mappings and colours
+- `mobile.html` is a phone-friendly version with tabs for fields, subfields and themes - tap one to see what it connects to, then tap again to see the talks
+- `config.js` contains the page title, rationale link, theme classifications, subfield-to-field mappings, short names for mobile and colours
 
 
 ## To test locally
@@ -19,7 +20,7 @@ cd talks
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>
+Open <http://localhost:8000> (or <http://localhost:8000/mobile.html> for the mobile version)
 
 
 ## Hide singles and collapse
