@@ -41,7 +41,7 @@ Linked videos may be a similar talk (same title) in another venue
 
 
 
-## Rules of thumb
+## Rationale: Rules of thumb
 
 ### More info on attempt to classify research into fields and subfields
 
