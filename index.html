@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talks: field, subfield and topic tags</title>
+<script>
+  // Phones go to the mobile version, unless they came from its "Full chart" link (?full)
+  if (!/[?&]full\b/.test(location.search) && matchMedia("(max-width: 700px) and (pointer: coarse)").matches)
+    location.replace("mobile.html");
+</script>
 <style>
   :root { --bg:#171717; --fg:#eee; --muted:#9a9a9a; color-scheme:dark; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--fg);

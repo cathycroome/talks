@@ -10,6 +10,7 @@
 - `export.csv` is a CSV of talks attended with user-inputted speaker, talk title, and associated institution, as well as user-defined fields, subfields and topic tags
 - `index.html` is the HTML of the interactive sankey flow diagram - visualisation of the data using Claude
 - `mobile.html` is a phone-friendly version with tabs for fields, subfields and themes - tap one to see what it connects to, then tap again to see the talks
+  - phones are sent here automatically; its "Full chart" link opens `index.html?full`, which skips the redirect
 - `config.js` contains the page title, rationale link, theme classifications, subfield-to-field mappings, short names for mobile and colours
 
 
