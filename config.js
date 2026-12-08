@@ -2,6 +2,10 @@
 
 const CONFIG = {
 
+  // ---------- PAGE ----------
+  title: "Sussex Neuroscience PhD Year 1: Attended Research Talks",
+  rationaleLink: "https://github.com/cathycroome/talks",
+
   // ---------- THEMES ----------
   // Shown top to bottom in this order. Each tag in export.csv goes in one theme;
   // unlisted tags end up in "Other". Order of tags within a theme doesn't matter.

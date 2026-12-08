@@ -50,7 +50,7 @@
 <body>
 
 <header>
-  <h1>Sussex Neuroscience PhD Year 1: Attended Talks</h1>
+  <h1 id="title"></h1>
   <button id="collapse">Hide singles</button>
   <button id="expand" hidden>Expand</button>
   <span id="level"></span>
@@ -58,10 +58,13 @@
 <div id="chart"><svg id="svg"></svg></div>
 <div id="legend"></div>
 <div id="caption">&nbsp;</div>
-<footer><a href="https://github.com/cathycroome/talks" target="_blank" rel="noopener">Rationale</a></footer>
+<footer><a id="rationale" target="_blank" rel="noopener">Rationale</a></footer>
 
 <script src="config.js"></script>
 <script>
+document.getElementById("title").textContent = CONFIG.title;
+document.getElementById("rationale").href = CONFIG.rationaleLink;
+
 /* ============================== HELPERS ============================== */
 const KINDS = ["fields", "subs", "topics"];
 const $ = id => document.getElementById(id);
