@@ -6,7 +6,8 @@
 <title>Talks: field, subfield and topic tags</title>
 <script>
   // Phones go to the mobile version, unless they came from its "Full chart" link (?full)
-  if (!/[?&]full\b/.test(location.search) && matchMedia("(max-width: 700px) and (pointer: coarse)").matches)
+  const touch = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  if (!/[?&]full\b/.test(location.search) && touch && matchMedia("(max-width: 700px)").matches)
     location.replace("mobile.html");
 </script>
 <style>
