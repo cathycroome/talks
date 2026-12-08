@@ -9,7 +9,7 @@
 
 - `export.csv` is a CSV of talks attended with user-inputted speaker, talk title, and associated institution, as well as user-defined fields, subfields and topic tags
 - `index.html` is the HTML of the interactive sankey flow diagram - visualisation of the data using Claude
-  - contains the theme classifications
+- `config.js` contains the theme classifications, subfield-to-field mappings and colours
 
 
 ## To test locally
