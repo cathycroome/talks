@@ -6,7 +6,7 @@ const CONFIG = {
   title: "Sussex Neuroscience PhD Year 1: Attended Research Talks",
   mobileTitle: "Research Talks",
   mobileSubtitle: "Sussex Neuroscience PhD · Year 1",
-  rationaleLink: "https://github.com/cathycroome/talks#rules-of-thumb",
+  rationaleLink: "https://github.com/cathycroome/talks/blob/main/README.md#rules-of-thumb",
 
   // ---------- THEMES ----------
   // Shown top to bottom in this order. Each tag in export.csv goes in one theme;
