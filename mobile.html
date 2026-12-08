@@ -299,7 +299,7 @@ function showPanel() {
   $("drill").textContent = `See ${pick}'s tags →`;
   $("panel-list").innerHTML = ts.map(t => {
     const title = t.link ? `<a href="${t.link}" target="_blank" rel="noopener">${t.title}</a>` : t.title;
-    return `<li>${title}<div>${[t.speaker, t.institution].filter(Boolean).join(" · ")}</div><div>${t.topics.join(", ")}</div></li>`;
+    return `<li>${title}<div>${[t.speaker, t.institution].filter(Boolean).join(" · ")}</div><div>${t.topics.join(" · ")}</div></li>`;
   }).join("");
   panel.scrollTop = 0;
 }
